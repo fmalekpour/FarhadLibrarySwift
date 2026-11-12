@@ -12,7 +12,7 @@ import SwiftUI
 import UIKit
 import Combine
 
-@available(iOS 26.0, *)
+@available(iOS 16.0, *)
 @available(tvOS 26.0, *)
 final public class FMWaitView {
 	static public let shared = FMWaitView()
@@ -114,7 +114,7 @@ final public class FMWaitView {
 	
 }
 
-@available(iOS 26.0, *)
+@available(iOS 16.0, *)
 @available(tvOS 26.0, *)
 private struct GlobalWaitViewHUD: View {
 	@ObservedObject var mInfo: FMWaitView.Info
@@ -163,14 +163,28 @@ private struct GlobalWaitViewHUD: View {
 					.monospacedDigit()
 				}
 				
-				GlassEffectContainer(spacing: 5) {
+				if #available(iOS 26.0, *) {
+					GlassEffectContainer(spacing: 5) {
+						HStack(spacing: 5) {
+							ForEach(mInfo.mButtons){ button in
+								Button(role: button.mRole, action: button.mAction) {
+									Text(button.mTitle)
+										.frame(maxWidth: .infinity)
+								}
+								.buttonStyle(.glass)
+							}
+						}
+						.frame(maxWidth: .infinity)
+						.padding(.top, 10)
+					}
+				} else {
 					HStack(spacing: 5) {
 						ForEach(mInfo.mButtons){ button in
 							Button(role: button.mRole, action: button.mAction) {
 								Text(button.mTitle)
 									.frame(maxWidth: .infinity)
 							}
-							.buttonStyle(.glass)
+							.buttonStyle(.bordered)
 						}
 					}
 					.frame(maxWidth: .infinity)
@@ -189,7 +203,8 @@ private struct GlobalWaitViewHUD: View {
 	}
 }
 
-@available(iOS 26.0, *)
+
+@available(iOS 16.0, *)
 @available(tvOS 26.0, *)
 #Preview("FMWaitView") {
 	VStack(spacing: 10){
