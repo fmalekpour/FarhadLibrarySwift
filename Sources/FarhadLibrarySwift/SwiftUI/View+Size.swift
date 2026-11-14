@@ -46,7 +46,7 @@ private struct FMReportContainerCornerInsets: ViewModifier {
 	var mReporter: (_ insets: FMRectangleCornerInsets) -> Void = {_ in}
 	var mInitial: Bool
 	func body(content: Content) -> some View {
-		if #available(iOS 26.0, watchOS 26.0, tvOS 26.0, *)  {
+		if #available(iOS 26.0, watchOS 26.0, tvOS 26.0, macOS 27.0, *)  {
 			content
 				.overlay {
 					GeometryReader { geo in
@@ -82,7 +82,7 @@ private struct FMReportConcentricCornerRadii: ViewModifier {
 	var mReporter: (_ value: FMConcentricCornerRadii) -> Void = {_ in}
 	var mInitial: Bool
 	func body(content: Content) -> some View {
-		if #available(iOS 27.0, watchOS 27.0, tvOS 27.0, *)  {
+		if #available(iOS 27.0, watchOS 27.0, tvOS 27.0, macOS 27.0, *)  {
 			content
 				.overlay {
 					GeometryReader { geo in
