@@ -53,6 +53,7 @@ public struct FMSwitcher<Selection: Hashable>: View {
 		public var textPaddingVertical: CGFloat = 4
 		public var textMinimumScaleFactor: CGFloat = 0.8
 		public var textLineLimit: Int = 1
+		public var minimumSizeCharacters: Int = 4
 	}
 	
 	
@@ -75,6 +76,9 @@ public struct FMSwitcher<Selection: Hashable>: View {
 					.lineLimit(mConfig.textLineLimit)
 					.opacity(0.0)
 			}
+			Text("\(String(repeating: "W", count: mConfig.minimumSizeCharacters))")
+				.lineLimit(mConfig.textLineLimit)
+				.opacity(0.0)
 		}
 		.frame(maxWidth: .infinity)
 		.padding(.vertical, mConfig.textPaddingVertical)
@@ -341,9 +345,14 @@ private struct FMSwitcherPreview: View {
 				
 				HStack{
 					FMSwitcher.BinarySwitcher(isOn: $isOn)
+						.background {
+							RoundedRectangle(cornerRadius: 6)
+								.fill(Color.brown)
+						}
+						.fixedSize(horizontal: true, vertical: false)
 					Text("Value: \(isOn ? "On" : "Off")")
 				}
-				
+
 				Divider()
 				
 				FMSwitcherPreview2()
