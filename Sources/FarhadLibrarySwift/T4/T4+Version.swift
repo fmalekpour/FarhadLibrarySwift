@@ -9,24 +9,24 @@ import Foundation
 
 extension T4
 {
-	static func systemVersionEqualTo(_ version: String?) -> Bool {
+	public static func systemVersionEqualTo(_ version: String?) -> Bool {
 		compare(to: version) == .orderedSame
 	}
 	
-	static func systemVersionGreaterThan(_ version: String?) -> Bool {
+	public static func systemVersionGreaterThan(_ version: String?) -> Bool {
 		compare(to: version) == .orderedDescending
 	}
 	
-	static func systemVersionGreaterThanOrEqualTo(_ version: String?) -> Bool {
+	public static func systemVersionGreaterThanOrEqualTo(_ version: String?) -> Bool {
 		guard let result = compare(to: version) else { return false }
 		return result != .orderedAscending
 	}
 	
-	static func systemVersionLessThan(_ version: String?) -> Bool {
+	public static func systemVersionLessThan(_ version: String?) -> Bool {
 		compare(to: version) == .orderedAscending
 	}
 	
-	static func systemVersionLessThanOrEqualTo(_ version: String?) -> Bool {
+	public static func systemVersionLessThanOrEqualTo(_ version: String?) -> Bool {
 		guard let result = compare(to: version) else { return false }
 		return result != .orderedDescending
 	}
