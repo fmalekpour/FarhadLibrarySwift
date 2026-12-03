@@ -12,7 +12,7 @@ import SwiftUI
 import UIKit
 import Combine
 
-@available(iOS 16.0, *)
+@available(iOS 17.0, *)
 @available(tvOS 26.0, *)
 final public class FMWaitView {
 	static public let shared = FMWaitView()
@@ -23,14 +23,33 @@ final public class FMWaitView {
 		case dialog
 	}
 	
+	public enum TitleMode: Int, CaseIterable{
+		case center
+		case topLeading
+	}
 	
 	
-	fileprivate class Info: ObservableObject {
-		@Published var mWaitType: WaitType = .basic
-		@Published var mTitle: String = "Please wait…"
-		@Published var mMessage: String? = nil
-		@Published var mProgress: Progress = Progress()
-		@Published var mButtons: [ButtonInfo] = []
+	public struct Theme{
+		var background: AnyView = AnyView(Rectangle().fill(.regularMaterial))
+		var titleBackground: AnyView = AnyView(Rectangle().fill(.regularMaterial))
+		var titleTextColor: Color = .primary
+		var messageTextColor: Color = .secondary
+		var progressColor: Color = .accentColor
+		var progressTextColor: Color = .secondary
+		var buttonTextColor: Color = .primary
+		var buttonBackgroundColor: Color = .clear
+		var separatorColor: Color = .secondary
+	}
+	
+	@Observable
+	fileprivate class Info {
+		var mWaitType: WaitType = .basic
+		var mTitle: String = "Please wait…"
+		var mMessage: String? = nil
+		var mProgress: Progress = Progress()
+		var mButtons: [ButtonInfo] = []
+		var mTitleMode: TitleMode = .center
+		var mTheme: Theme = Theme()
 	}
 	
 	
@@ -111,13 +130,20 @@ final public class FMWaitView {
 		mInfo.mButtons.append(button)
 	}
 	
+	public func setTitleMode(_ mode: TitleMode) {
+		mInfo.mTitleMode = mode
+	}
+	
+	public func setTheme(_ theme: Theme) {
+		mInfo.mTheme = theme
+	}
 	
 }
 
-@available(iOS 16.0, *)
+@available(iOS 17.0, *)
 @available(tvOS 26.0, *)
 private struct GlobalWaitViewHUD: View {
-	@ObservedObject var mInfo: FMWaitView.Info
+	var mInfo: FMWaitView.Info
 	
 	var body: some View {
 		ZStack {
@@ -125,153 +151,283 @@ private struct GlobalWaitViewHUD: View {
 			Color.black.opacity(0.35)
 				.ignoresSafeArea()
 			
-			VStack(spacing: 16) {
-				if mInfo.mWaitType == .progress || mInfo.mWaitType == .basic
-				{
-					ProgressView()
-						.progressViewStyle(.circular)
-				}
+			VStack(spacing: 0) {
 				
-				Text(mInfo.mTitle)
-					.font(.headline)
-				
-				if let message = mInfo.mMessage {
-					Text(message)
-						.font(.subheadline)
-						.multilineTextAlignment(.center)
-						.foregroundStyle(.secondary)
-				}
-				
-				if mInfo.mWaitType == .progress
-				{
-					VStack{
-						ProgressView(value: T4.CAP(mInfo.mProgress.fractionCompleted, minimum: 0.0, maximum: 1.0))
-							.progressViewStyle(.linear)
-						HStack{
-							if !mInfo.mProgress.isFractionOnly
-							{
-								Text("\(mInfo.mProgress.completedUnitCount.sizeString(mode: .MB)) / \(mInfo.mProgress.totalUnitCount.sizeString(mode: .MB))")
-									.font(.caption)
-									.foregroundStyle(.secondary)
-							}
-							Spacer()
-							Text("\(Int((mInfo.mProgress.fractionCompleted * 100).rounded()))%")
-								.font(.caption)
-								.foregroundStyle(.secondary)
-						}
-					}
-					.monospacedDigit()
-				}
-				
-				if #available(iOS 26.0, *) {
-					GlassEffectContainer(spacing: 5) {
-						HStack(spacing: 5) {
-							ForEach(mInfo.mButtons){ button in
-								Button(role: button.mRole, action: button.mAction) {
-									Text(button.mTitle)
-										.frame(maxWidth: .infinity)
+				VStack(spacing: 0){
+					switch mInfo.mTitleMode {
+						case .center:
+							Text(mInfo.mTitle)
+								.font(.headline)
+								.multilineTextAlignment(.center)
+								.padding(.bottom, 16)
+						case .topLeading:
+							VStack(spacing: 0){
+								HStack{
+									Text(mInfo.mTitle)
+										.font(.headline)
+										.foregroundStyle(mInfo.mTheme.titleTextColor)
+										.multilineTextAlignment(.leading)
+									Spacer()
+									if mInfo.mWaitType == .progress || mInfo.mWaitType == .basic
+									{
+										ProgressView()
+											.progressViewStyle(.circular)
+											.tint(mInfo.mTheme.titleTextColor)
+									}
 								}
-								.buttonStyle(.glass)
+								.padding(.vertical, 8)
+								.padding(.horizontal, 10)
+								.background(content: {
+									mInfo.mTheme.titleBackground
+								})
+								
+								Rectangle()
+									.frame(height: 0.5)
+									.foregroundStyle(mInfo.mTheme.separatorColor)
 							}
-						}
-						.frame(maxWidth: .infinity)
-						.padding(.top, 10)
 					}
-				} else {
-					HStack(spacing: 5) {
-						ForEach(mInfo.mButtons){ button in
-							Button(role: button.mRole, action: button.mAction) {
-								Text(button.mTitle)
-									.frame(maxWidth: .infinity)
-							}
-							.buttonStyle(.bordered)
-						}
-					}
-					.frame(maxWidth: .infinity)
-					.padding(.top, 10)
 				}
-				
-				
+
+				VStack(spacing: 16){
+					if mInfo.mTitleMode == .center
+					{
+						if mInfo.mWaitType == .progress || mInfo.mWaitType == .basic
+						{
+							ProgressView()
+								.progressViewStyle(.circular)
+						}
+					}
+					
+					
+					if let message = mInfo.mMessage {
+						Text(message)
+							.font(.subheadline)
+							.multilineTextAlignment(.center)
+							.foregroundStyle(mInfo.mTheme.messageTextColor)
+							.padding(.bottom, 5)
+					}
+					
+					if mInfo.mWaitType == .progress
+					{
+						VStack{
+							ProgressView(value: T4.CAP(mInfo.mProgress.fractionCompleted, minimum: 0.0, maximum: 1.0))
+								.progressViewStyle(.linear)
+								.tint(mInfo.mTheme.progressColor)
+							HStack{
+								if !mInfo.mProgress.isFractionOnly
+								{
+									Text("\(mInfo.mProgress.completedUnitCount.sizeString(mode: .MB)) / \(mInfo.mProgress.totalUnitCount.sizeString(mode: .MB))")
+										.font(.caption)
+										.foregroundStyle(mInfo.mTheme.progressTextColor)
+								}
+								Spacer()
+								Text("\(Int((mInfo.mProgress.fractionCompleted * 100).rounded()))%")
+									.font(.caption)
+									.foregroundStyle(mInfo.mTheme.progressTextColor)
+							}
+						}
+						.monospacedDigit()
+					}
+					
+					if mInfo.mButtons.count > 0 {
+						if #available(iOS 26.0, *) {
+							GlassEffectContainer(spacing: 5) {
+								HStack(spacing: 5) {
+									ForEach(mInfo.mButtons){ button in
+										Button(role: button.mRole, action: button.mAction) {
+											Text(button.mTitle)
+												.foregroundStyle(mInfo.mTheme.buttonTextColor)
+												.frame(maxWidth: .infinity)
+										}
+										.buttonStyle(.glass)
+									}
+								}
+								.frame(maxWidth: .infinity)
+								.padding(.top, 10)
+							}
+						} else {
+							HStack(spacing: 5) {
+								ForEach(mInfo.mButtons){ button in
+									Button(role: button.mRole, action: button.mAction) {
+										Text(button.mTitle)
+											.foregroundStyle(mInfo.mTheme.buttonTextColor)
+											.frame(maxWidth: .infinity)
+									}
+									.buttonStyle(.bordered)
+								}
+							}
+							.frame(maxWidth: .infinity)
+							.padding(.top, 10)
+						}
+					}
+				}
+				.padding(inPadding)
 			}
-			.padding(24)
+			.padding(outPadding)
 			.frame(maxWidth: 260)
-			//.glassEffect()
-			.background(.regularMaterial)
-			.cornerRadius(20)
-			.shadow(radius: 20)
+			//.background(.regularMaterial)
+			.background(content: {
+				mInfo.mTheme.background
+				/*
+				ZStack{
+					Rectangle()
+						.fill(mInfo.mTheme.backgroundColor)
+					Rectangle()
+						.foregroundStyle(mInfo.mTheme.backgroundMaterial)
+						//.fill(mInfo.mTheme.backgroundMaterial)
+				}
+				*/
+			})
+			.cornerRadius(radius)
+			.shadow(radius: radius)
+		}
+	}
+	var outPadding: CGFloat {
+		switch mInfo.mTitleMode {
+			case .center:		return 24
+			case .topLeading:	return 0
+		}
+	}
+	var inPadding: CGFloat {
+		switch mInfo.mTitleMode {
+			case .center:		return 0
+			case .topLeading:	return 24
+		}
+	}
+	var radius: CGFloat {
+		switch mInfo.mTitleMode {
+			case .center:		return 20
+			case .topLeading:	return 14
 		}
 	}
 }
 
 
-@available(iOS 16.0, *)
+
+
+@available(iOS 17.0, *)
 @available(tvOS 26.0, *)
-#Preview("FMWaitView") {
-	VStack(spacing: 10){
-		Button("Show Basic") {
-			FMWaitView.shared.show(title: "Loading", message: "Please wait while we process your request.")
-			
-			DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-				FMWaitView.shared.hide()
-			}
-		}
-
-		Button("Show Change Text") {
-			FMWaitView.shared.show(title: "Loading", message: "Please wait while we process your request.")
-			
-			DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-				FMWaitView.shared.show(title: "Phase 2", message: "Now we are doing phase 2")
+private struct FMWaitViewPreview: View {
+	
+	@AppStorage("FMWaitViewPreviewTitleMode") var mTitleMode: FMWaitView.TitleMode = .center
+	@State var mTheme: FMWaitView.Theme = FMWaitView.Theme()
+	
+	var body: some View {
+		VStack(spacing: 10){
+			Button("Show Basic") {
+				FMWaitView.shared.show(title: "Loading", message: "Please wait while we process your request.")
 				
 				DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
 					FMWaitView.shared.hide()
 				}
 			}
 			
-		}
-
-		Button("Show Change Type") {
-			FMWaitView.shared.show(title: "Loading", message: "Please wait while we process your request.")
-			
-			DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-				FMWaitView.shared.setType(.progress)
+			Button("Show Change Text") {
+				FMWaitView.shared.show(title: "Loading", message: "Please wait while we process your request.")
 				
 				DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-					FMWaitView.shared.hide()
+					FMWaitView.shared.show(title: "Phase 2", message: "Now we are doing phase 2")
+					
+					DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+						FMWaitView.shared.hide()
+					}
 				}
+				
 			}
 			
-		}
-		
-		Button("Show Progress") {
-			FMWaitView.shared.show(title: "Loading", message: "Downloading file...", type: .progress)
-			FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 5000)  )
-
-			DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-				FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 25000)  )
+			Button("Show Change Type") {
+				FMWaitView.shared.show(title: "Loading", message: "Please wait while we process your request.")
+				
+				DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+					FMWaitView.shared.setType(.progress)
+					
+					DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+						FMWaitView.shared.hide()
+					}
+				}
+				
+			}
+			
+			Button("Show Progress") {
+				FMWaitView.shared.show(title: "Loading", message: "Downloading file...", type: .progress)
+				FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 5000)  )
+				
 				DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-					FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 35000)  )
+					FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 25000)  )
 					DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-						FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 60000)  )
+						FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 35000)  )
 						DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-							FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 95000)  )
-							DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-								FMWaitView.shared.hide()
+							FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 60000)  )
+							DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+								FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 95000)  )
+								DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+									FMWaitView.shared.hide()
+								}
 							}
 						}
 					}
 				}
 			}
-		}
-		
-		Button("Dialog with buttons") {
-			FMWaitView.shared.show(title: "Warning", message: "Something bad happened", type: .dialog, buttons: [
-				.init(mRole: .cancel, mTitle: "Cancel", mAction: { print("Cancel tapped"); FMWaitView.shared.hide() }),
-				.init(mTitle: "OK", mAction: { print("OK tapped") })
-			])
-		}
+			
+			Button("Dialog with buttons") {
+				FMWaitView.shared.show(title: "Warning", message: "Something bad happened", type: .dialog, buttons: [
+					.init(mRole: .cancel, mTitle: "Cancel", mAction: { print("Cancel tapped"); FMWaitView.shared.hide() }),
+					.init(mTitle: "OK", mAction: { print("OK tapped") })
+				])
+			}
+			
+			Divider()
+			HStack{
+				Text("Title Mode:")
+				
+				Picker(selection: $mTitleMode) {
+					ForEach(FMWaitView.TitleMode.allCases, id: \.self) { mode in
+						Text("\(mode)".capitalized).tag(mode)
+					}
+				} label: {
+					
+				}
+				.pickerStyle(.segmented)
+				.fixedSize(horizontal: true, vertical: false)
+			}
 
+			HStack{
+				Button {
+					FMWaitView.shared.setTheme(.init())
+				} label: {
+					Text("Theme Default")
+				}
+
+				Button {
+					FMWaitView.shared.setTheme(.init(
+						background: AnyView(Rectangle().fill(.red)),
+						titleBackground: AnyView(Rectangle().fill(.blue)),
+						titleTextColor: .white,
+						messageTextColor: .yellow,
+						progressColor: .green,
+						progressTextColor: .cyan,
+						buttonTextColor: .white,
+						buttonBackgroundColor: .blue.opacity(0.5),
+						separatorColor: .white
+					))
+				} label: {
+					Text("Theme1")
+				}
+
+			}
+			
+		}
+		.buttonStyle(.bordered)
+		.onChange(of: mTitleMode, initial: true) { oldValue, newValue in
+			FMWaitView.shared.setTitleMode(newValue)
+		}
 	}
-	.buttonStyle(.bordered)
+}
+
+@available(iOS 17.0, *)
+@available(tvOS 26.0, *)
+#Preview("FMWaitView") {
+	FMWaitViewPreview()
 }
 
 extension Progress {

@@ -37,15 +37,11 @@ public extension T4
 				return keyWindow
 			}
 		}
-		else if #available(iOS 13.0, *)
+		else
 		{
 			return UIApplication.shared.connectedScenes
 				.flatMap { ($0 as? UIWindowScene)?.windows ?? [] }
 				.first { $0.isKeyWindow }
-		}
-		else
-		{
-			return UIApplication.shared.keyWindow
 		}
 		
 		return nil
