@@ -30,15 +30,37 @@ final public class FMWaitView {
 	
 	
 	public struct Theme{
-		var background: AnyView = AnyView(Rectangle().fill(.regularMaterial))
-		var titleBackground: AnyView = AnyView(Rectangle().fill(.regularMaterial))
-		var titleTextColor: Color = .primary
-		var messageTextColor: Color = .secondary
-		var progressColor: Color = .accentColor
-		var progressTextColor: Color = .secondary
-		var buttonTextColor: Color = .primary
-		var buttonBackgroundColor: Color = .clear
-		var separatorColor: Color = .secondary
+		public var background: AnyView = AnyView(Rectangle().fill(.regularMaterial))
+		public var titleBackground: AnyView = AnyView(Rectangle().fill(.regularMaterial))
+		public var titleTextColor: Color = .primary
+		public var messageTextColor: Color = .secondary
+		public var progressColor: Color = .accentColor
+		public var progressTextColor: Color = .secondary
+		public var buttonTextColor: Color = .primary
+		public var separatorColor: Color = .secondary
+		public var maximumWidth: CGFloat = 280
+		
+		public init(
+			background: AnyView? = nil,
+			titleBackground: AnyView? = nil,
+			titleTextColor: Color? = nil,
+			messageTextColor: Color? = nil,
+			progressColor: Color? = nil,
+			progressTextColor: Color? = nil,
+			buttonTextColor: Color? = nil,
+			separatorColor: Color? = nil,
+			maximumWidth: CGFloat? = nil)
+		{
+			if let background = background { self.background = background }
+			if let titleBackground = titleBackground { self.titleBackground = titleBackground }
+			if let titleTextColor = titleTextColor { self.titleTextColor = titleTextColor }
+			if let messageTextColor = messageTextColor { self.messageTextColor = messageTextColor }
+			if let progressColor = progressColor { self.progressColor = progressColor }
+			if let progressTextColor = progressTextColor { self.progressTextColor = progressTextColor }
+			if let buttonTextColor = buttonTextColor { self.buttonTextColor = buttonTextColor }
+			if let separatorColor = separatorColor { self.separatorColor = separatorColor }
+			if let maximumWidth = maximumWidth { self.maximumWidth = maximumWidth }
+		}
 	}
 	
 	@Observable
@@ -58,7 +80,15 @@ final public class FMWaitView {
 		public var id: String = UUID().uuidString
 		public var mRole: ButtonRole? = nil
 		public var mTitle: String
+		public var mIsEnabled: Bool = true
 		public var mAction: () -> Void
+		public init(id: String? = nil, mRole: ButtonRole? = nil, mTitle: String, mIsEnabled: Bool? = nil, mAction: @escaping () -> Void) {
+			if let id = id {	self.id = id	}
+			if let mIsEnabled = mIsEnabled { self.mIsEnabled = mIsEnabled }
+			self.mRole = mRole
+			self.mTitle = mTitle
+			self.mAction = mAction
+		}
 	}
 	
 	private var mInfo: Info = Info()
@@ -66,7 +96,7 @@ final public class FMWaitView {
 	private var window: UIWindow?
 	private var hostingController: UIHostingController<GlobalWaitViewHUD>?
 	
-	private init() {}
+	public init() {}
 	
 	public func show(title: String = "Please wait…", message: String? = nil, type: WaitType = .basic, buttons: [ButtonInfo] = [])
 	{
@@ -136,6 +166,10 @@ final public class FMWaitView {
 	
 	public func setTheme(_ theme: Theme) {
 		mInfo.mTheme = theme
+	}
+	
+	public func setTheme(_ theme: (Theme) -> Theme) {
+		mInfo.mTheme = theme(mInfo.mTheme)
 	}
 	
 }
@@ -213,6 +247,7 @@ private struct GlobalWaitViewHUD: View {
 							ProgressView(value: T4.CAP(mInfo.mProgress.fractionCompleted, minimum: 0.0, maximum: 1.0))
 								.progressViewStyle(.linear)
 								.tint(mInfo.mTheme.progressColor)
+								
 							HStack{
 								if !mInfo.mProgress.isFractionOnly
 								{
@@ -240,6 +275,7 @@ private struct GlobalWaitViewHUD: View {
 												.frame(maxWidth: .infinity)
 										}
 										.buttonStyle(.glass)
+										.disabled(!button.mIsEnabled)
 									}
 								}
 								.frame(maxWidth: .infinity)
@@ -254,6 +290,7 @@ private struct GlobalWaitViewHUD: View {
 											.frame(maxWidth: .infinity)
 									}
 									.buttonStyle(.bordered)
+									.disabled(!button.mIsEnabled)
 								}
 							}
 							.frame(maxWidth: .infinity)
@@ -264,7 +301,7 @@ private struct GlobalWaitViewHUD: View {
 				.padding(inPadding)
 			}
 			.padding(outPadding)
-			.frame(maxWidth: 260)
+			.frame(maxWidth: mInfo.mTheme.maximumWidth)
 			//.background(.regularMaterial)
 			.background(content: {
 				mInfo.mTheme.background
@@ -407,7 +444,6 @@ private struct FMWaitViewPreview: View {
 						progressColor: .green,
 						progressTextColor: .cyan,
 						buttonTextColor: .white,
-						buttonBackgroundColor: .blue.opacity(0.5),
 						separatorColor: .white
 					))
 				} label: {
@@ -430,6 +466,7 @@ private struct FMWaitViewPreview: View {
 	FMWaitViewPreview()
 }
 
+public
 extension Progress {
 	convenience init(totalUnitCount: Int64, completedUnitCount: Int64) {
 		self.init()
