@@ -233,7 +233,7 @@ private struct GlobalWaitViewHUD: View {
 					}
 					
 					
-					if let message = mInfo.mMessage {
+					if let message = mInfo.mMessage, !message.isEmpty {
 						Text(message)
 							.font(.subheadline)
 							.multilineTextAlignment(.center)
@@ -244,6 +244,15 @@ private struct GlobalWaitViewHUD: View {
 					if mInfo.mWaitType == .progress
 					{
 						VStack{
+							if mInfo.mProgress.isFractionOnly
+							{
+								Text("\(Int((mInfo.mProgress.fractionCompleted * 100).rounded()))%")
+									.font(.title)
+									.fontWeight(.light)
+									.foregroundStyle(mInfo.mTheme.messageTextColor)
+							}
+							
+							
 							ProgressView(value: T4.CAP(mInfo.mProgress.fractionCompleted, minimum: 0.0, maximum: 1.0))
 								.progressViewStyle(.linear)
 								.tint(mInfo.mTheme.progressColor)
@@ -254,11 +263,12 @@ private struct GlobalWaitViewHUD: View {
 									Text("\(mInfo.mProgress.completedUnitCount.sizeString(mode: .MB)) / \(mInfo.mProgress.totalUnitCount.sizeString(mode: .MB))")
 										.font(.caption)
 										.foregroundStyle(mInfo.mTheme.progressTextColor)
+									
+									Spacer()
+									Text("\(Int((mInfo.mProgress.fractionCompleted * 100).rounded()))%")
+										.font(.caption)
+										.foregroundStyle(mInfo.mTheme.progressTextColor)
 								}
-								Spacer()
-								Text("\(Int((mInfo.mProgress.fractionCompleted * 100).rounded()))%")
-									.font(.caption)
-									.foregroundStyle(mInfo.mTheme.progressTextColor)
 							}
 						}
 						.monospacedDigit()
@@ -397,6 +407,27 @@ private struct FMWaitViewPreview: View {
 							FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 60000)  )
 							DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
 								FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 95000)  )
+								DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+									FMWaitView.shared.hide()
+								}
+							}
+						}
+					}
+				}
+			}
+			
+			Button("Show Progress Fraction Only") {
+				FMWaitView.shared.show(title: "Loading", message: "Downloading file...", type: .progress)
+				FMWaitView.shared.setProgress(Progress(fractionCompleted: 0.0)  )
+				
+				DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+					FMWaitView.shared.setProgress(Progress(fractionCompleted: 0.20)  )
+					DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+						FMWaitView.shared.setProgress(Progress(fractionCompleted: 0.60)  )
+						DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+							FMWaitView.shared.setProgress(Progress(fractionCompleted: 0.75)  )
+							DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+								FMWaitView.shared.setProgress(Progress(fractionCompleted: 1.0)  )
 								DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
 									FMWaitView.shared.hide()
 								}
