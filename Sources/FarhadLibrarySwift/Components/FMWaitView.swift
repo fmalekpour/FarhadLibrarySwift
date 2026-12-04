@@ -136,32 +136,6 @@ final public class FMWaitView {
 		
 		window?.isHidden = false
 		
-		
-		/*
-		if let w = T4.getKeyWindow()
-		{
-			if let hostingController
-			{
-				
-			}
-			else
-			{
-				let hudView = GlobalWaitViewHUD(mInfo: mInfo)
-				
-				let hosting = UIHostingController(rootView: hudView)
-				hosting.view.backgroundColor = .clear
-				hosting.view.isOpaque = false
-				self.hostingController = hosting
-
-				w.rootViewController?.addChild(hostingController!)
-				hostingController!.view.frame = w.rootViewController?.view.bounds ?? .zero
-				w.rootViewController?.view.addSubview(hostingController!.view)
-				print("Added")
-			}
-
-			// .addSubview(hostingController!.rootView)
-		}
-		*/
 	}
 	
 	public func hide() {
@@ -349,18 +323,8 @@ private struct GlobalWaitViewHUD: View {
 			//.background(.regularMaterial)
 			.background(content: {
 				mInfo.mTheme.background
-				/*
-				ZStack{
-					Rectangle()
-						.fill(mInfo.mTheme.backgroundColor)
-					Rectangle()
-						.foregroundStyle(mInfo.mTheme.backgroundMaterial)
-						//.fill(mInfo.mTheme.backgroundMaterial)
-				}
-				*/
 			})
 			.clipShape(RoundedRectangle(cornerRadius: radius))
-			//.cornerRadius(radius)
 			.shadow(radius: radius)
 		}
 	}
