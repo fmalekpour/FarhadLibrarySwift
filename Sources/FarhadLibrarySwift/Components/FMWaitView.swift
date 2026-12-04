@@ -205,7 +205,8 @@ private struct GlobalWaitViewHUD: View {
 							VStack(spacing: 0){
 								HStack{
 									Text(mInfo.mTitle)
-										.font(.headline)
+										.font(.subheadline)
+										.fontWeight(.semibold)
 										.foregroundStyle(mInfo.mTheme.titleTextColor)
 										.multilineTextAlignment(.leading)
 									Spacer()
