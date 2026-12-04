@@ -39,6 +39,7 @@ final public class FMWaitView {
 		public var buttonTextColor: Color = .primary
 		public var separatorColor: Color = .secondary
 		public var maximumWidth: CGFloat = 280
+		public var shimColor: Color = Color.black.opacity(0.35)
 		
 		public init(
 			background: AnyView? = nil,
@@ -49,8 +50,9 @@ final public class FMWaitView {
 			progressTextColor: Color? = nil,
 			buttonTextColor: Color? = nil,
 			separatorColor: Color? = nil,
-			maximumWidth: CGFloat? = nil)
-		{
+			maximumWidth: CGFloat? = nil,
+			shimColor: Color? = nil
+		){
 			if let background = background { self.background = background }
 			if let titleBackground = titleBackground { self.titleBackground = titleBackground }
 			if let titleTextColor = titleTextColor { self.titleTextColor = titleTextColor }
@@ -60,6 +62,7 @@ final public class FMWaitView {
 			if let buttonTextColor = buttonTextColor { self.buttonTextColor = buttonTextColor }
 			if let separatorColor = separatorColor { self.separatorColor = separatorColor }
 			if let maximumWidth = maximumWidth { self.maximumWidth = maximumWidth }
+			if let shimColor = shimColor { self.shimColor = shimColor }
 		}
 	}
 	
@@ -111,6 +114,7 @@ final public class FMWaitView {
 		mInfo.mTitle = title
 		mInfo.mMessage = message
 		mInfo.mButtons = buttons
+
 		
 		if window == nil {
 			let hudView = GlobalWaitViewHUD(mInfo: mInfo)
@@ -124,12 +128,40 @@ final public class FMWaitView {
 			window.backgroundColor = .clear
 			
 			self.window = window
+			
 			self.hostingController = hosting
 		} else if let hosting = hostingController {
 			hosting.rootView = GlobalWaitViewHUD(mInfo: mInfo)
 		}
 		
 		window?.isHidden = false
+		
+		
+		/*
+		if let w = T4.getKeyWindow()
+		{
+			if let hostingController
+			{
+				
+			}
+			else
+			{
+				let hudView = GlobalWaitViewHUD(mInfo: mInfo)
+				
+				let hosting = UIHostingController(rootView: hudView)
+				hosting.view.backgroundColor = .clear
+				hosting.view.isOpaque = false
+				self.hostingController = hosting
+
+				w.rootViewController?.addChild(hostingController!)
+				hostingController!.view.frame = w.rootViewController?.view.bounds ?? .zero
+				w.rootViewController?.view.addSubview(hostingController!.view)
+				print("Added")
+			}
+
+			// .addSubview(hostingController!.rootView)
+		}
+		*/
 	}
 	
 	public func hide() {
@@ -182,7 +214,7 @@ private struct GlobalWaitViewHUD: View {
 	var body: some View {
 		ZStack {
 			// Dim background
-			Color.black.opacity(0.35)
+			mInfo.mTheme.shimColor
 				.ignoresSafeArea()
 			
 			VStack(spacing: 0) {
@@ -192,6 +224,7 @@ private struct GlobalWaitViewHUD: View {
 						case .center:
 							Text(mInfo.mTitle)
 								.font(.headline)
+								.foregroundStyle(mInfo.mTheme.titleTextColor)
 								.multilineTextAlignment(.center)
 								.padding(.bottom, 16)
 						case .topLeading:
@@ -229,6 +262,7 @@ private struct GlobalWaitViewHUD: View {
 						{
 							ProgressView()
 								.progressViewStyle(.circular)
+								.tint(mInfo.mTheme.messageTextColor)
 						}
 					}
 					
@@ -325,7 +359,8 @@ private struct GlobalWaitViewHUD: View {
 				}
 				*/
 			})
-			.cornerRadius(radius)
+			.clipShape(RoundedRectangle(cornerRadius: radius))
+			//.cornerRadius(radius)
 			.shadow(radius: radius)
 		}
 	}
@@ -358,18 +393,23 @@ private struct FMWaitViewPreview: View {
 	
 	@AppStorage("FMWaitViewPreviewTitleMode") var mTitleMode: FMWaitView.TitleMode = .center
 	@State var mTheme: FMWaitView.Theme = FMWaitView.Theme()
+	@State var mShowButtons: Bool = true
 	
 	var body: some View {
 		VStack(spacing: 10){
+			
 			Button("Show Basic") {
+				mShowButtons = false
 				FMWaitView.shared.show(title: "Loading", message: "Please wait while we process your request.")
 				
 				DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
 					FMWaitView.shared.hide()
+					mShowButtons = true
 				}
 			}
 			
 			Button("Show Change Text") {
+				mShowButtons = false
 				FMWaitView.shared.show(title: "Loading", message: "Please wait while we process your request.")
 				
 				DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
@@ -377,12 +417,14 @@ private struct FMWaitViewPreview: View {
 					
 					DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
 						FMWaitView.shared.hide()
+						mShowButtons = true
 					}
 				}
 				
 			}
 			
 			Button("Show Change Type") {
+				mShowButtons = false
 				FMWaitView.shared.show(title: "Loading", message: "Please wait while we process your request.")
 				
 				DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
@@ -390,12 +432,14 @@ private struct FMWaitViewPreview: View {
 					
 					DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
 						FMWaitView.shared.hide()
+						mShowButtons = true
 					}
 				}
 				
 			}
 			
 			Button("Show Progress") {
+				mShowButtons = false
 				FMWaitView.shared.show(title: "Loading", message: "Downloading file...", type: .progress)
 				FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 5000)  )
 				
@@ -409,6 +453,7 @@ private struct FMWaitViewPreview: View {
 								FMWaitView.shared.setProgress(Progress(totalUnitCount: 100000, completedUnitCount: 95000)  )
 								DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
 									FMWaitView.shared.hide()
+									mShowButtons = true
 								}
 							}
 						}
@@ -417,6 +462,7 @@ private struct FMWaitViewPreview: View {
 			}
 			
 			Button("Show Progress Fraction Only") {
+				mShowButtons = false
 				FMWaitView.shared.show(title: "Loading", message: "Downloading file...", type: .progress)
 				FMWaitView.shared.setProgress(Progress(fractionCompleted: 0.0)  )
 				
@@ -430,6 +476,7 @@ private struct FMWaitViewPreview: View {
 								FMWaitView.shared.setProgress(Progress(fractionCompleted: 1.0)  )
 								DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
 									FMWaitView.shared.hide()
+									mShowButtons = true
 								}
 							}
 						}
@@ -438,8 +485,9 @@ private struct FMWaitViewPreview: View {
 			}
 			
 			Button("Dialog with buttons") {
+				mShowButtons = false
 				FMWaitView.shared.show(title: "Warning", message: "Something bad happened", type: .dialog, buttons: [
-					.init(mRole: .cancel, mTitle: "Cancel", mAction: { print("Cancel tapped"); FMWaitView.shared.hide() }),
+					.init(mRole: .cancel, mTitle: "Cancel", mAction: { print("Cancel tapped"); FMWaitView.shared.hide(); self.mShowButtons = true }),
 					.init(mTitle: "OK", mAction: { print("OK tapped") })
 				])
 			}
@@ -458,6 +506,7 @@ private struct FMWaitViewPreview: View {
 				.pickerStyle(.segmented)
 				.fixedSize(horizontal: true, vertical: false)
 			}
+			.background(Color.gray)
 
 			HStack{
 				Button {
@@ -468,33 +517,111 @@ private struct FMWaitViewPreview: View {
 
 				Button {
 					FMWaitView.shared.setTheme(.init(
-						background: AnyView(Rectangle().fill(.red)),
-						titleBackground: AnyView(Rectangle().fill(.blue)),
+						background: AnyView(VisualEffectBlur(blurStyle: .dark)),
+						titleBackground: AnyView(Color.clear),
 						titleTextColor: .white,
 						messageTextColor: .yellow,
 						progressColor: .green,
 						progressTextColor: .cyan,
 						buttonTextColor: .white,
-						separatorColor: .white
+						separatorColor: .white,
+						shimColor: Color.black.opacity(0.15),
 					))
 				} label: {
 					Text("Theme1")
 				}
 
 			}
-			
+			Spacer()
 		}
-		.buttonStyle(.bordered)
+		.buttonStyle(.borderedProminent)
 		.onChange(of: mTitleMode, initial: true) { oldValue, newValue in
 			FMWaitView.shared.setTitleMode(newValue)
 		}
+		.opacity(mShowButtons ? 1.0 : 0.0)
+		.frame(maxWidth: .infinity, maxHeight: .infinity)
+		.background {
+			Image("test-image-01", bundle: .module)
+				.resizable()
+				.frame(maxWidth: .infinity, maxHeight: .infinity)
+				.ignoresSafeArea()
+		}
 	}
 }
+
+private struct VisualEffectBlur: UIViewRepresentable {
+	var blurStyle: UIBlurEffect.Style
+	
+	func makeUIView(context: Context) -> UIVisualEffectView {
+		UIVisualEffectView(effect: UIBlurEffect(style: blurStyle))
+	}
+	
+	func updateUIView(_ uiView: UIVisualEffectView, context: Context) {
+		uiView.effect = UIBlurEffect(style: blurStyle)
+	}
+}
+
 
 @available(iOS 17.0, *)
 @available(tvOS 26.0, *)
 #Preview("FMWaitView") {
 	FMWaitViewPreview()
+}
+
+@available(iOS 17.0, *)
+@available(tvOS 26.0, *)
+#Preview("File progress over recording list") {
+	let info = FMWaitView.Info()
+	info.mTitle = "Processing"
+	info.mTitleMode = .topLeading
+	info.mWaitType = .progress
+	info.mProgress = Progress(fractionCompleted: 0.45)
+	info.mTheme = .init(
+		background: AnyView(VisualEffectBlur(blurStyle: .dark)),
+		titleBackground: AnyView(Color.clear),
+		titleTextColor: .white,
+		messageTextColor: .white,
+		progressColor: Color(red: 217/255, green: 163/255, blue: 0),
+		shimColor: .black.opacity(0.25)
+	)
+	
+	return ZStack {
+		Image("test-image-01", bundle: .module)
+			.resizable()
+			.ignoresSafeArea()
+		
+		GlobalWaitViewHUD(mInfo: info)
+	}
+}
+
+
+@available(iOS 17.0, tvOS 26.0, *)
+#Preview("File progress in a window") {
+	Image("test-image-01", bundle: .module)
+		.resizable()
+		.ignoresSafeArea()
+		.overlay(alignment: .bottom) {
+			Button("Show file progress") {
+				let hud = FMWaitView.shared
+				
+				hud.setTitleMode(.topLeading)
+				hud.setTheme(.init(
+					background: AnyView(VisualEffectBlur(blurStyle: .dark)),
+					titleBackground: AnyView(Color.clear),
+					titleTextColor: .white,
+					messageTextColor: .white,
+					progressColor: Color(red: 217/255, green: 163/255, blue: 0),
+					shimColor: .black.opacity(0.25)
+				))
+				
+				hud.setProgress(Progress(fractionCompleted: 0.45))
+				hud.show(title: "Processing", type: .progress, buttons: [
+					.init(mTitle: "Close") { hud.hide() }
+				])
+			}
+			.buttonStyle(.borderedProminent)
+			.padding(.bottom, 32)
+		}
 }
 
 public
