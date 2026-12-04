@@ -541,10 +541,7 @@ private struct FMWaitViewPreview: View {
 		.opacity(mShowButtons ? 1.0 : 0.0)
 		.frame(maxWidth: .infinity, maxHeight: .infinity)
 		.background {
-			Image("test-image-01", bundle: .module)
-				.resizable()
-				.frame(maxWidth: .infinity, maxHeight: .infinity)
-				.ignoresSafeArea()
+			TestBackgroundImage()
 		}
 	}
 }
@@ -586,10 +583,8 @@ private struct VisualEffectBlur: UIViewRepresentable {
 	)
 	
 	return ZStack {
-		Image("test-image-01", bundle: .module)
-			.resizable()
-			.ignoresSafeArea()
-		
+		TestBackgroundImage()
+
 		GlobalWaitViewHUD(mInfo: info)
 	}
 }
@@ -597,9 +592,7 @@ private struct VisualEffectBlur: UIViewRepresentable {
 
 @available(iOS 17.0, tvOS 26.0, *)
 #Preview("File progress in a window") {
-	Image("test-image-01", bundle: .module)
-		.resizable()
-		.ignoresSafeArea()
+	TestBackgroundImage()
 		.overlay(alignment: .bottom) {
 			Button("Show file progress") {
 				let hud = FMWaitView.shared
@@ -622,6 +615,16 @@ private struct VisualEffectBlur: UIViewRepresentable {
 			.buttonStyle(.borderedProminent)
 			.padding(.bottom, 32)
 		}
+}
+
+private struct TestBackgroundImage: View {
+	var body: some View {
+//		Image("test-image-01", bundle: .module)
+		Image(decorative: "")
+			.resizable()
+			.frame(maxWidth: .infinity, maxHeight: .infinity)
+			.ignoresSafeArea()
+	}
 }
 
 public
