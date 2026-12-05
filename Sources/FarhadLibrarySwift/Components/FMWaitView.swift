@@ -101,7 +101,7 @@ final public class FMWaitView {
 	
 	public init() {}
 	
-	public func show(title: String = "Please wait…", message: String? = nil, type: WaitType = .basic, buttons: [ButtonInfo] = [])
+	public func show(title: String? = nil, message: String? = nil, type: WaitType? = nil, buttons: [ButtonInfo]? = nil)
 	{
 
 		guard let scene = UIApplication.shared.connectedScenes
@@ -109,11 +109,10 @@ final public class FMWaitView {
 			.first(where: { $0.activationState == .foregroundActive }) else {
 			return
 		}
-		
-		mInfo.mWaitType = type
-		mInfo.mTitle = title
-		mInfo.mMessage = message
-		mInfo.mButtons = buttons
+		if let type		{ mInfo.mWaitType = type }
+		if let title 	{ mInfo.mTitle = title }
+		if let message	{ mInfo.mMessage = message }
+		if let buttons	{ mInfo.mButtons = buttons }
 
 		
 		if window == nil {
